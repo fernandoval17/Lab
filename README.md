@@ -22,7 +22,7 @@ gratuito hay que hacerlo público en **Settings → General → Change visibilit
 ## Para que los cambios se vean de inmediato
 
 Los navegadores guardan los archivos unos minutos. Al cambiar el diseño (`css/` o `js/`), suba
-el número de `?v=2` en `index.html` y `aviso-de-privacidad.html` (por ejemplo, a `?v=3`), para
+el número de `?v=3` en `index.html` y `aviso-de-privacidad.html` (por ejemplo, a `?v=4`), para
 que nadie vea la página nueva con estilos viejos.
 
 ## Cómo actualizar la información
@@ -48,9 +48,9 @@ Cada archivo trae instrucciones al inicio. Puntos importantes:
   por nombre.
 - **Preparación:** se muestra completa en cada estudio. Si está vacía, la página invita a
   preguntarla por WhatsApp.
-- **Fotos:** están en `img/fotos/`, cada una en dos tamaños (el chico es para celular). La de
-  la fachada es del perfil del laboratorio en Google Maps; las otras dos son de un banco
-  gratuito. Su origen está en `img/fotos/ORIGEN.md`. Para cambiar una, reemplace los
+- **Fotos:** están en `img/fotos/`, cada una en dos tamaños (el chico es para celular). Las dos
+  de la fachada (de noche y de día) son del laboratorio y cambian solas cada 10 segundos en
+  "Dónde estamos"; las otras dos son de un banco gratuito. Su origen está en `img/fotos/ORIGEN.md`. Para cambiar una, reemplace los
   archivos con el mismo nombre y, si hace falta, el texto `alt` en `index.html`.
 - **Precios:** la página no muestra precios. El paciente arma su lista y la envía por
   WhatsApp para pedirlos, o muestra el código QR de su lista en el laboratorio.
