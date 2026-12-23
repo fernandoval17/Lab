@@ -30,17 +30,18 @@ window.NEGOCIO = {
     { dias: "Lunes a sábado", horas: "7:00 am a 2:30 pm", diasSemana: [1, 2, 3, 4, 5, 6], abre: "07:00", cierra: "14:30" },
   ],
 
-  // Formas de pago (aparece en "Visítanos"). Vacío = no se muestra.
+  // Formas de pago (aparece en "Dónde estamos"). Vacío = no se muestra.
   pagos: "Aceptamos pago con tarjeta.",
 
   // Recuadros de la sección "Servicios". Vacío = la sección no se muestra.
   // Ej. { titulo: "Toma de muestras a domicilio", texto: "Agenda tu cita por WhatsApp." },
   servicios: [],
 
+  // Sección "Antes de venir": un título corto y su explicación.
   indicaciones: [
-    "Presenta la orden de tu médico si cuentas con ella.",
-    "Si tu estudio requiere ayuno, puedes tomar agua natural.",
-    "Informa al personal si tomas algún medicamento o si tienes alguna enfermedad o padecimiento.",
-    "Para muestras de orina o heces, usa frascos limpios y estériles.",
+    { titulo: "Trae tu orden", texto: "Presenta la orden de tu médico si cuentas con ella." },
+    { titulo: "En ayuno puedes tomar agua", texto: "Si tu estudio requiere ayuno, puedes tomar agua natural." },
+    { titulo: "Dinos qué medicamentos tomas", texto: "Informa al personal si tomas algún medicamento o si tienes alguna enfermedad o padecimiento." },
+    { titulo: "Frascos estériles", texto: "Para muestras de orina o heces, usa frascos limpios y estériles." },
   ],
 };

@@ -34,17 +34,24 @@ Cada archivo trae instrucciones al inicio. Puntos importantes:
   `datos/estudios.js`. Un estudio puede estar en varias: la primera de su lista
   `categorias` es la principal. "Infecciones" tiene subgrupos (`subcategoria`).
 - **Variantes:** los estudios con varias versiones (por ejemplo, la química sanguínea de 3
-  a 45 elementos) comparten tarjeta con un selector. Se unen con el mismo `grupo`; el texto
+  a 45 elementos) comparten renglón con un selector. Se unen con el mismo `grupo`; el texto
   de cada opción va en `variante`. Cada variante conserva su propio `id`.
-- **Orden:** el catálogo se puede ordenar por recomendado (por categoría) o por nombre.
-- **Ayuno y paquetes:** las tarjetas muestran "Requiere ayuno" si la preparación lo menciona
-  y "Paquete" si el estudio tiene `paquete: true`.
+- **Estudios frecuentes:** los que aparecen al abrir la página están en `ESTUDIOS_FRECUENTES`,
+  en `datos/estudios.js`.
+- **Orden:** el catálogo se puede ordenar por recomendado (frecuentes y luego por categoría) o
+  por nombre.
+- **Preparación:** se muestra completa en cada estudio. Si está vacía, la página invita a
+  preguntarla por WhatsApp.
+- **Fotos:** están en `img/fotos/`, cada una en dos tamaños (el chico es para celular). La de
+  la fachada es del perfil del laboratorio en Google Maps; las otras dos son de un banco
+  gratuito. Su origen está en `img/fotos/ORIGEN.md`. Para cambiar una, reemplace los
+  archivos con el mismo nombre y, si hace falta, el texto `alt` en `index.html`.
 - **Precios:** la página no muestra precios. El paciente arma su lista y la envía por
   WhatsApp para pedirlos, o muestra el código QR de su lista en el laboratorio.
 - **Código QR:** con la página publicada en internet, el QR abre la misma página con la
   lista del paciente. Sin publicar, el QR contiene la lista en texto.
 - **WhatsApp:** el número está en `whatsapp`, dentro de `datos/negocio.js`; lo usan los
-  botones "Escribir por WhatsApp" y "Cotizar por WhatsApp".
+  botones "Escribir por WhatsApp" y "Pedir precio por WhatsApp".
 - **Datos de contacto:** teléfono, WhatsApp, dirección, horario, correo y redes se cambian
   solo en `datos/negocio.js`; la página los toma de ahí en todas sus secciones.
 - **Aviso de privacidad:** está en `aviso-de-privacidad.html` y se enlaza desde el pie de

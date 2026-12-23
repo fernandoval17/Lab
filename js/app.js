@@ -33,8 +33,6 @@
     if (!id || porId[id]) id = "e" + i;
     e.id = id;
     e.categorias = categoriasDe(e);
-    var prep = String(e.preparacion || "");
-    e._ayuno = /ayuno/i.test(prep) && !/no requiere ayuno/i.test(prep);
     e._busqueda = norm([e.nombre, e.clave, e.categorias.join(" "), e.subcategoria, GRUPOS[e.grupo], e.variante, e.sinonimos, e.incluye].join(" "));
     porId[id] = e;
   });
@@ -45,8 +43,8 @@
     return [e.categoria || "Otros"];
   }
 
-  // Tarjetas del catálogo: una por estudio, salvo las variantes de un mismo grupo,
-  // que comparten tarjeta y se eligen con un selector.
+  // Renglones del catálogo: uno por estudio, salvo las variantes de un mismo grupo,
+  // que comparten renglón y se eligen con un selector.
   var TARJETAS = [], tarjetaDeGrupo = Object.create(null);
   ESTUDIOS.forEach(function (e) {
     if (e.grupo && tarjetaDeGrupo[e.grupo]) { tarjetaDeGrupo[e.grupo].estudios.push(e); return; }
@@ -69,10 +67,20 @@
     t.categorias.forEach(function (c) { if (ORDEN_CATEGORIAS.indexOf(c) === -1) ORDEN_CATEGORIAS.push(c); });
   });
 
-  var POR_PAGINA = 24;
+  // Lugar de cada renglón entre los estudios frecuentes (-1 si no es uno de ellos).
+  var FRECUENTES = window.ESTUDIOS_FRECUENTES || [];
+  TARJETAS.forEach(function (t) {
+    t.frecuente = -1;
+    FRECUENTES.forEach(function (id, i) {
+      if (t.frecuente === -1 && t.estudios.some(function (e) { return e.id === id; })) t.frecuente = i;
+    });
+  });
+
+  // Se muestran pocos al abrir (los frecuentes) y más en cada "Ver más".
+  var AL_ABRIR = 8, POR_PAGINA = 24;
   var estado = {
     texto: "", categoria: "", subcategoria: "", orden: "recomendado",
-    variante: Object.create(null), lista: leerLista(), qrVisible: false, limite: POR_PAGINA
+    variante: Object.create(null), lista: leerLista(), qrVisible: false, limite: AL_ABRIR
   };
 
   function leerLista() {
@@ -95,63 +103,56 @@
     $("#aviso").hidden = !N.catalogoPreliminar;
 
     var pendiente = '<span class="pendiente">Por confirmar</span>';
-    $("#datoDireccion").innerHTML = N.direccion ? esc(N.direccion) : esc(N.ubicacionCorta || "") + " · " + pendiente;
-    $("#datoHorario").innerHTML = (N.horarios || []).length
-      ? N.horarios.map(function (h) { return esc(h.dias) + ": " + esc(h.horas); }).join("<br>")
-      : pendiente;
+    var horarios = N.horarios || [];
     var telefonos = [N.telefono, N.telefono2].filter(Boolean);
-    $("#datoTelefono").innerHTML = telefonos.length
-      ? telefonos.map(function (n) { return '<a href="tel:' + esc(n.replace(/[^\d+]/g, "")) + '">' + esc(n) + "</a>"; }).join(" · ") : pendiente;
+    var mapa = urlSegura(N.mapaUrl);
+
+    // Franja bajo la portada: horario, teléfono y cómo llegar.
+    var dato = function (titulo, valor) { return "<div><span>" + titulo + "</span><strong>" + valor + "</strong></div>"; };
+    var calle = String(N.direccion || N.ubicacionCorta || "").split(",").slice(0, 2).join(",");
+    $("#franja").innerHTML =
+      (horarios.length ? horarios : [{ dias: "Horario" }]).map(function (h) {
+        return dato(esc(h.dias) + '<i data-estado-horario hidden></i>', h.horas ? esc(h.horas) : pendiente);
+      }).join("") +
+      dato("Teléfono y urgencias", (N.urgencias || N.telefono) ? enlaceTel(N.urgencias || N.telefono) : pendiente) +
+      (mapa ? dato(esc(calle), '<a target="_blank" rel="noopener" href="' + esc(mapa) + '">Cómo llegar</a>') : "");
+
+    // Dónde estamos
+    $("#datoDireccion").innerHTML = N.direccion ? esc(N.direccion) : esc(N.ubicacionCorta || "") + " · " + pendiente;
+    $("#datoHorario").innerHTML = horarios.length
+      ? horarios.map(function (h) { return esc(h.dias) + ", " + esc(h.horas); }).join("<br>") : pendiente;
+    $("#datoTelefono").innerHTML = telefonos.length ? telefonos.map(enlaceTel).join(" · ") : pendiente;
     $("#datoCorreo").innerHTML = N.correo
       ? '<a href="mailto:' + esc(N.correo) + '">' + esc(N.correo) + "</a>" : pendiente;
+    $("#datoPagos").textContent = N.pagos || "";
+    $("#filaPagos").hidden = !N.pagos;
+    if (mapa) { $("#mapa").href = mapa; $("#mapa").hidden = false; }
 
-    var tel = function (n) { return '<a href="tel:' + esc(String(n).replace(/[^\d+]/g, "")) + '">' + esc(n) + "</a>"; };
-    $("#cartelHorario").innerHTML = (N.horarios || []).length
-      ? N.horarios.map(function (h) { return esc(h.dias) + "<br>" + esc(h.horas); }).join("<br>") : pendiente;
-    $("#cartelUrgencias").innerHTML = (N.urgencias || N.telefono) ? tel(N.urgencias || N.telefono) : pendiente;
+    $("#redes").innerHTML = [["facebook", "Facebook"], ["instagram", "Instagram"]].filter(function (r) { return urlSegura(N[r[0]]); }).map(function (r) {
+      return '<a target="_blank" rel="noopener" href="' + esc(urlSegura(N[r[0]])) + '">' + r[1] + "</a>";
+    }).join("");
 
+    // Las indicaciones y los servicios llevan título y texto; también se acepta solo un texto.
+    var bloque = function (b) {
+      return typeof b === "string" ? "<div><p>" + esc(b) + "</p></div>" : "<div><h3>" + esc(b.titulo) + "</h3><p>" + esc(b.texto) + "</p></div>";
+    };
+    $("#servicios").innerHTML = (N.servicios || []).map(bloque).join("");
+    $("#serviciosSeccion").hidden = !(N.servicios || []).length;
+    $("#listaIndicaciones").innerHTML = (N.indicaciones || []).map(bloque).join("");
 
     pintarEstadoHorario();
     setInterval(pintarEstadoHorario, 60000);
-    if (N.whatsapp) {
-      $("#flotante").href = enlaceWhatsApp("Hola, quisiera información sobre sus estudios.");
-      $("#flotante").hidden = false;
-    }
-
-    // Panel de ayuda (portada)
-    var ayuda = "";
-    // WhatsApp y Llamar, uno al lado del otro.
-    if (N.whatsapp) ayuda += '<a class="boton boton-primario" target="_blank" rel="noopener" href="' + enlaceWhatsApp("Hola, quisiera información sobre sus estudios.") + '">WhatsApp</a>';
-    if (N.telefono) ayuda += '<a class="boton" href="tel:' + esc(N.telefono.replace(/[^\d+]/g, "")) + '">Llamar</a>';
-    $("#ayudaAcciones").innerHTML = ayuda;
-    $("#ayuda").hidden = !ayuda;
-
-    // Sucursal (final de la página): cómo llegar y redes
-    var acciones = "";
-    var mapa = urlSegura(N.mapaUrl);
-    if (mapa) acciones += '<a class="boton boton-claro" target="_blank" rel="noopener" href="' + esc(mapa) + '">Cómo llegar</a>';
-    var redes = [["facebook", "Facebook"], ["instagram", "Instagram"]].filter(function (r) { return urlSegura(N[r[0]]); }).map(function (r) {
-      return '<a target="_blank" rel="noopener" href="' + esc(urlSegura(N[r[0]])) + '">' + r[1] + "</a>";
-    });
-    if (redes.length) acciones += '<p class="redes">Síguenos: ' + redes.join(" · ") + "</p>";
-    $("#accionesContacto").innerHTML = acciones;
-    $("#accionesContacto").hidden = !acciones;
-
-    $("#servicios").innerHTML = (N.servicios || []).map(function (s) {
-      return "<div><b>" + esc(s.titulo) + "</b><p>" + esc(s.texto) + "</p></div>";
-    }).join("");
-    $("#serviciosSeccion").hidden = !(N.servicios || []).length;
-    $("#datoPagos").textContent = N.pagos || "";
-    $("#filaPagos").hidden = !N.pagos;
-    $("#listaIndicaciones").innerHTML = (N.indicaciones || []).map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("");
   }
+
+  function hrefTel(n) { return "tel:" + String(n).replace(/[^\d+]/g, ""); }
+  function enlaceTel(n) { return '<a href="' + esc(hrefTel(n)) + '">' + esc(n) + "</a>"; }
 
   function pintarEstadoHorario() {
     var abierto = estaAbierto();
     document.querySelectorAll("[data-estado-horario]").forEach(function (el) {
       el.hidden = abierto === null;
-      el.textContent = abierto ? "Abierto ahora" : "Cerrado ahora";
-      el.classList.toggle("abierto", !!abierto);
+      // En celular solo cabe "Abierto" o "Cerrado"; css/estilos.css oculta "ahora".
+      el.innerHTML = (abierto ? " · Abierto" : " · Cerrado") + "<span> ahora</span>";
     });
   }
 
@@ -183,7 +184,7 @@
 
   // ───────── Catálogo ─────────
   function ficha(atributo, valor, texto, activa, total) {
-    return '<button class="ficha" type="button" ' + atributo + '="' + esc(valor) + '" aria-pressed="' + activa + '">' +
+    return '<button type="button" ' + atributo + '="' + esc(valor) + '" aria-pressed="' + activa + '">' +
       esc(texto) + (total == null ? "" : "<small>" + total + "</small>") + "</button>";
   }
 
@@ -196,15 +197,17 @@
   }
 
   function pintarFiltros() {
-    var html = ficha("data-cat", "", "Todos", estado.categoria === "", TARJETAS.length);
+    var html = ficha("data-cat", "", "Todos los estudios", estado.categoria === "", TARJETAS.length);
     html += ORDEN_CATEGORIAS.map(function (c) {
       var total = TARJETAS.filter(function (t) { return t.categorias.indexOf(c) !== -1; }).length;
       return total ? ficha("data-cat", c, c, estado.categoria === c, total) : "";
     }).join("");
     $("#filtros").innerHTML = html;
 
+    $("#totalEstudios").textContent = TARJETAS.length ? TARJETAS.length + " estudios" : "Estudios";
+
     // En celular, las categorías se eligen con un selector, para que se vean todas.
-    $("#categoriaSelect").innerHTML = '<option value="">Todas las categorías (' + TARJETAS.length + ")</option>" +
+    $("#categoriaSelect").innerHTML = '<option value="">Todos los estudios (' + TARJETAS.length + ")</option>" +
       ORDEN_CATEGORIAS.map(function (c) {
         var total = TARJETAS.filter(function (t) { return t.categorias.indexOf(c) !== -1; }).length;
         return total ? '<option value="' + esc(c) + '">' + esc(c) + " (" + total + ")</option>" : "";
@@ -241,10 +244,11 @@
       var signo = estado.orden === "az" ? 1 : -1;
       lista.sort(function (a, b) { return signo * a.t.titulo.localeCompare(b.t.titulo, "es", { sensitivity: "base" }); });
     } else {
-      // Recomendado: por categoría principal. Con una categoría elegida, primero su subgrupo
+      // Recomendado: primero los frecuentes y luego por categoría principal. Con una categoría elegida, primero su subgrupo
       // (si tiene) y luego los estudios que la tienen como principal antes que los que la comparten.
       var cat = estado.categoria, subs = cat ? subcategoriasDe(cat) : [];
       var clave = function (t) {
+        if (!cat && !palabras.length && t.frecuente !== -1) return [-1, t.frecuente];
         if (!cat) return [ORDEN_CATEGORIAS.indexOf(t.categorias[0]), 0];
         var sub = subs.indexOf(t.subcategoria);
         return [sub === -1 ? subs.length : sub, t.categorias[0] === cat ? 0 : 1];
@@ -257,9 +261,9 @@
     return lista;
   }
 
-  function botonAgregar(e, extra) {
+  function botonAgregar(e) {
     var esta = estado.lista.indexOf(e.id) !== -1;
-    return '<button class="boton boton-chico ' + (esta ? "agregado " : "boton-primario ") + (extra || "") + '" type="button" data-alternar="' + esc(e.id) + '" aria-pressed="' + esta + '">' + (esta ? "✓ En mi lista" : "Agregar") + "</button>";
+    return '<button class="boton agregar' + (esta ? " boton-primario" : "") + '" type="button" data-alternar="' + esc(e.id) + '" aria-label="' + (esta ? "Quitar de mi lista: " : "Agregar a mi lista: ") + esc(e.nombre) + '">' + (esta ? "En tu lista" : "Agregar") + "</button>";
   }
 
   // Variante elegida de una tarjeta (la primera visible si no se ha elegido otra).
@@ -270,8 +274,6 @@
 
   function htmlTarjeta(item) {
     var t = item.t, e = estudioElegido(item);
-    // Con una categoría elegida todas las tarjetas dirían lo mismo, así que la etiqueta se omite.
-    var etiqueta = estado.categoria ? "" : t.categorias[0];
     var selector = "";
     if (t.grupo && item.estudios.length > 1) {
       selector = '<label class="variante"><span>Opción</span><select data-variante="' + esc(t.clave) + '" aria-label="Opción de ' + esc(t.titulo) + '">' +
@@ -279,17 +281,21 @@
           return '<option value="' + esc(v.id) + '"' + (v.id === e.id ? " selected" : "") + ">" + esc(v.variante || v.nombre) + "</option>";
         }).join("") + "</select></label>";
     } else if (t.grupo && e.variante) {
-      selector = '<p class="variante"><span>Opción</span>' + esc(e.variante) + "</p>";
+      selector = "<p>Opción: " + esc(e.variante) + "</p>";
     }
-    var meta = [e.muestra, e._ayuno ? "Requiere ayuno" : "", e.paquete ? "Paquete" : ""].filter(Boolean)
-      .map(function (m) { return "<span>" + esc(m) + "</span>"; }).join("");
-    return '<article class="tarjeta" data-tarjeta="' + esc(t.clave) + '">' +
-      (etiqueta ? '<span class="etiqueta">' + esc(etiqueta) + "</span>" : "") +
-      '<h3><button type="button" data-ver="' + esc(e.id) + '">' + esc(t.titulo) + "</button></h3>" +
-      selector +
-      '<div class="meta">' + meta + "</div>" +
-      '<div class="tarjeta-pie"><button class="enlace" type="button" data-ver="' + esc(e.id) + '">Ver detalles</button>' + botonAgregar(e) + "</div>" +
+    return '<article class="estudio" data-tarjeta="' + esc(t.clave) + '">' +
+      '<div class="estudio-texto"><h4>' + esc(t.titulo) + "</h4>" + selector +
+        (e.descripcion ? "<p>" + esc(e.descripcion) + "</p>" : "") +
+        (e.incluye ? "<p>Incluye: " + esc(e.incluye) + "</p>" : "") + "</div>" +
+      '<div class="estudio-prep">' + (e.muestra ? "<b>Muestra: " + esc(e.muestra) + (e.paquete ? " (paquete)" : "") + ".</b> " : "") + "<p>" + htmlPreparacion(e) + "</p></div>" +
+      botonAgregar(e) +
       "</article>";
+  }
+
+  function htmlPreparacion(e) {
+    if (e.preparacion) return esc(e.preparacion);
+    if (!N.whatsapp) return "Pregúntanos cómo prepararte.";
+    return '<a target="_blank" rel="noopener" href="' + esc(enlaceWhatsApp("Hola, ¿qué preparación necesito para el estudio " + e.nombre + "?")) + '">Pregúntanos por WhatsApp</a> cómo prepararte.';
   }
 
   var ultimaLista = [];
@@ -299,54 +305,32 @@
     var visibles = lista.slice(0, estado.limite);
     $("#rejilla").innerHTML = visibles.map(htmlTarjeta).join("");
     var restantes = lista.length - visibles.length;
-    $("#mas").hidden = restantes <= 0;
-    $("#verMas").textContent = "Ver más estudios (" + restantes + " restantes)";
+    $("#verMas").hidden = restantes <= 0;
+    $("#verMas").textContent = "Ver más estudios (" + restantes + ")";
     $("#vacio").hidden = lista.length > 0;
-    // Si el catálogo no cargó, se dice así en lugar de "no encontramos estudios con esa búsqueda".
+    // Si el catálogo no cargó, se dice así en lugar de "no encontramos ese estudio".
     var sinCatalogo = !TARJETAS.length;
     $("#vacioTexto").textContent = sinCatalogo
       ? "No pudimos cargar el catálogo. Recarga la página o escríbenos por WhatsApp y te decimos si realizamos tu estudio."
-      : "No encontramos estudios con esa búsqueda. Prueba con otro nombre o pregúntanos: es posible que sí lo realicemos.";
+      : "No encontramos ese estudio en la lista. Prueba con otro nombre o pregúntanos: es posible que sí lo realicemos.";
     $("#limpiar").hidden = sinCatalogo;
     if (!lista.length && N.whatsapp) {
       $("#preguntar").href = enlaceWhatsApp(sinCatalogo ? "Hola, quisiera información sobre sus estudios." : "Hola, ¿realizan este estudio? " + estado.texto.trim());
       $("#preguntar").hidden = false;
     }
-    $("#resumen").textContent = sinCatalogo ? "Catálogo no disponible" : lista.length === TARJETAS.length
-      ? TARJETAS.length + " estudios disponibles"
-      : lista.length + " de " + TARJETAS.length + " estudios";
+    var frecuentes = FRECUENTES.length && estado.orden === "recomendado" && estado.limite === AL_ABRIR;
+    $("#resumen").textContent = sinCatalogo ? "Catálogo no disponible"
+      : estado.texto.trim() ? (lista.length === 1 ? "1 resultado" : lista.length + " resultados") + (estado.categoria ? " en " + estado.categoria : "")
+      : estado.subcategoria || estado.categoria || (frecuentes ? "Estudios frecuentes" : "Todos los estudios");
   }
 
   function pintarSugerencias() {
-    var populares = ["Biometría", "Glucosa", "Orina", "Tiroides", "Embarazo", "Lípidos"].filter(function (t) {
+    var populares = ["Biometría", "Glucosa", "Orina", "Tiroides", "Embarazo"].filter(function (t) {
       return ESTUDIOS.some(function (e) { return e._busqueda.indexOf(norm(t)) !== -1; });
     });
-    $("#sugerencias").innerHTML = (populares.length ? '<span class="sugerencias-titulo">Estudios frecuentes:</span>' : "") + populares.map(function (t) {
-      return '<button class="ficha" type="button" data-sugerencia="' + esc(t) + '">' + esc(t) + "</button>";
+    $("#sugerencias").innerHTML = (populares.length ? "<span>Frecuentes:</span>" : "") + populares.map(function (t) {
+      return '<button class="enlace" type="button" data-sugerencia="' + esc(t) + '">' + esc(t) + "</button>";
     }).join("");
-  }
-
-  // ───────── Detalle ─────────
-  function abrirDetalle(id) {
-    var e = porId[id];
-    if (!e) return;
-    var dato = function (t, v) { return v ? "<div><dt>" + t + "</dt><dd>" + esc(v) + "</dd></div>" : ""; };
-    var incluye = String(e.incluye || "").split(",").map(function (s) { return s.trim(); }).filter(Boolean);
-    $("#detalleCuerpo").innerHTML =
-      '<div class="detalle">' +
-        '<div class="detalle-cabeza"><div><span class="etiqueta">' + esc(e.categorias[0]) + '</span><h2 id="detalleTitulo">' + esc(e.nombre) + "</h2></div>" +
-        '<button class="cerrar" type="button" data-cerrar aria-label="Cerrar">×</button></div>' +
-        (e.descripcion ? "<p>" + esc(e.descripcion) + "</p>" : "") +
-        (e.muestra ? '<dl class="detalle-datos">' + dato("Muestra", e.muestra) + "</dl>" : "") +
-        '<div><h3>Preparación</h3><p class="preparacion">' + (e.preparacion ? esc(e.preparacion)
-          : "Pregúntanos si este estudio requiere ayuno u otra preparación." +
-            (N.whatsapp ? ' <a target="_blank" rel="noopener" href="' + esc(enlaceWhatsApp("Hola, ¿qué preparación necesito para el estudio " + e.nombre + "?")) + '">Preguntar por WhatsApp</a>' : "")) + "</p></div>" +
-        (incluye.length ? '<div><h3>Incluye</h3><ul class="incluye">' + incluye.map(function (i) { return "<li>" + esc(i) + "</li>"; }).join("") + "</ul></div>" : "") +
-        '<div class="detalle-pie"><span class="nota">Agrégalo a tu lista para pedir precio por WhatsApp.</span>' + botonAgregar(e) + "</div>" +
-      "</div>";
-    var d = $("#detalle");
-    d.dataset.id = id;
-    abrirDialogo(d);
   }
 
   // ───────── Mi lista ─────────
@@ -385,29 +369,30 @@
   function pintarLista() {
     var sel = estudiosEnLista();
     $("#contador").textContent = sel.length;
-    $("#barraLista").hidden = !sel.length;
-    $("#barraTexto").textContent = sel.length + (sel.length === 1 ? " estudio en tu lista" : " estudios en tu lista");
-    document.body.classList.toggle("con-barra", sel.length > 0);
-    if (!sel.length) {
-      $("#listaCuerpo").innerHTML = '<p class="lista-vacia">Tu lista está vacía.<br>Agrega estudios desde el catálogo.</p>';
-      $("#listaPie").innerHTML = "";
-      return;
-    }
-    $("#listaCuerpo").innerHTML = (estado.deQR ? '<p class="nota aviso-qr">Lista abierta desde un código QR.</p>' : "") + sel.map(function (e) {
-      return '<div class="renglon"><div><b>' + esc(e.nombre) + "</b><small>" + esc(e.preparacion || "") + "</small></div>" +
-        '<div class="renglon-lado"><button class="quitar" type="button" data-alternar="' + esc(e.id) + '">Quitar</button></div></div>';
-    }).join("");
+    $("#listaDeQR").hidden = !(estado.deQR && sel.length);
+    $("#listaCuerpo").innerHTML = sel.length ? sel.map(function (e) {
+      return "<li><div><b>" + esc(e.nombre) + "</b><small>" + htmlPreparacion(e) + "</small></div>" +
+        '<button class="enlace" type="button" data-alternar="' + esc(e.id) + '" aria-label="Quitar ' + esc(e.nombre) + '">Quitar</button></li>';
+    }).join("") : "<li>Todavía no agregas estudios. Búscalos arriba y toca Agregar.</li>";
 
-    var qr = svgQR(contenidoQR());
-    var pie = N.whatsapp
-      ? '<a class="boton boton-primario" target="_blank" rel="noopener" href="' + esc(enlaceWhatsApp(textoLista())) + '">Cotizar por WhatsApp</a>'
-      : "";
-    if (qr) {
-      pie += '<button class="boton" type="button" id="alternarQR" aria-expanded="' + estado.qrVisible + '">' + (estado.qrVisible ? "Ocultar código QR" : "Mostrar código QR") + "</button>";
-      if (estado.qrVisible) pie += '<div class="qr" role="img" aria-label="Código QR con tu lista de estudios">' + qr + '</div><p class="nota qr-nota">Muestra este código al llegar al laboratorio para que escaneen tu lista.</p>';
-    }
-    pie += '<div class="pie-enlaces"><button class="quitar neutro" type="button" id="copiarLista">Copiar lista</button>' +
-      '<button class="quitar" type="button" id="vaciarLista">Vaciar lista</button></div>';
+    // WhatsApp lleva la lista si ya hay estudios; si no, abre una conversación general.
+    var wa = function (texto) {
+      return N.whatsapp ? '<a class="boton boton-primario" target="_blank" rel="noopener" href="' +
+        esc(enlaceWhatsApp(sel.length ? textoLista() : "Hola, quisiera información sobre sus estudios.")) + '">' + texto + "</a>" : "";
+    };
+    var llamar = N.telefono ? '<a class="boton" href="' + esc(hrefTel(N.telefono)) + '">Llamar</a>' : "";
+    $("#listaAcciones").innerHTML = wa(sel.length ? "Pedir precio por WhatsApp" : "Escribir por WhatsApp") + llamar;
+    var barra = wa(sel.length ? "Pedir precio (" + sel.length + ")" : "WhatsApp") + llamar;
+    $("#barra").innerHTML = barra;
+    $("#barra").hidden = !barra;
+    document.body.classList.toggle("con-barra", !!barra);
+
+    if (!sel.length) { $("#listaPie").innerHTML = ""; return; }
+    var qr = svgQR(contenidoQR()), pie = "";
+    if (qr) pie += '<button class="enlace" type="button" id="alternarQR" aria-expanded="' + estado.qrVisible + '">' + (estado.qrVisible ? "Ocultar código QR" : "Mostrar código QR") + "</button>";
+    pie += '<button class="enlace" type="button" id="copiarLista">Copiar lista</button>' +
+      '<button class="enlace" type="button" id="vaciarLista">Vaciar lista</button>';
+    if (qr && estado.qrVisible) pie += '<div class="qr"><div role="img" aria-label="Código QR con tu lista de estudios">' + qr + "</div><p>Muestra este código al llegar al laboratorio para que escaneen tu lista.</p></div>";
     $("#listaPie").innerHTML = pie;
   }
 
@@ -416,83 +401,33 @@
     if (!e) return;
     // Al repintar se recrean los botones: se recuerda dónde estaba el foco del teclado.
     var activo = document.activeElement;
-    var zona = activo && activo.hasAttribute("data-alternar") ? activo.closest("#rejilla, #detalle, #lista") : null;
+    var zona = activo && activo.hasAttribute("data-alternar") ? activo.closest("#rejilla, #lista") : null;
     var i = estado.lista.indexOf(id);
     if (i === -1) { estado.lista.push(id); avisar("Agregado: " + e.nombre); }
     else { estado.lista.splice(i, 1); avisar("Se quitó de tu lista"); }
     guardarLista();
     pintarCatalogo();
     pintarLista();
-    var d = $("#detalle");
-    if (d.open && d.dataset.id === id) abrirDetalle(id);
     if (zona) {
       var destino = Array.prototype.filter.call(zona.querySelectorAll("[data-alternar]"), function (b) { return b.getAttribute("data-alternar") === id; })[0]
-        || zona.querySelector("[data-cerrar]");
+        || $("#listaTitulo");
       if (destino) destino.focus({ preventScroll: true });
     }
   }
 
-  // Abrir un diálogo deja una entrada en el historial para que el botón
-  // "Atrás" del celular lo cierre en lugar de salir de la página.
-  function abrirDialogo(d) {
-    if (d.open) return;
-    d.showModal();
-    try { history.pushState({ dialogo: d.id }, ""); } catch (err) { /* sin historial */ }
-  }
-  document.querySelectorAll("dialog").forEach(function (d) {
-    d.addEventListener("close", function () {
-      var t = $("#tostada");
-      if (t.parentNode === d) document.body.appendChild(t);
-      if (history.state && history.state.dialogo === d.id) history.back();
-    });
-  });
-  window.addEventListener("popstate", function () {
-    document.querySelectorAll("dialog[open]").forEach(function (d) { d.close(); });
-  });
-
   function buscar(texto, desplazar) {
     estado.texto = texto;
-    estado.limite = POR_PAGINA;
-    if ($("#buscar").value !== texto) $("#buscar").value = texto;
+    estado.limite = AL_ABRIR;
+    ["#buscar", "#buscarPortada"].forEach(function (c) { if ($(c).value !== texto) $(c).value = texto; });
     // Si la categoría elegida no tiene coincidencias, se busca en todo el catálogo.
     if ((estado.categoria || estado.subcategoria) && !filtrados().length) { estado.categoria = ""; estado.subcategoria = ""; pintarFiltros(); }
     pintarCatalogo();
     if (desplazar) $("#estudios").scrollIntoView();
   }
 
-  // ───────── Botón para ir al inicio / al final ─────────
-  var flecha = $("#flecha"), haciaArriba = null;
-  function actualizarFlecha() {
-    var max = document.documentElement.scrollHeight - innerHeight;
-    flecha.hidden = max < 200;
-    // La flecha y el botón de WhatsApp aparecen hasta que la persona se desplaza.
-    document.body.classList.toggle("desplazado", scrollY > 40);
-    var arriba = scrollY > max / 2;
-    if (arriba === haciaArriba) return;
-    haciaArriba = arriba;
-    var texto = arriba ? "Ir al inicio" : "Ir al final";
-    flecha.classList.toggle("arriba", arriba);
-    flecha.setAttribute("aria-label", texto + " de la página");
-  }
-  var pendienteFlecha = false;
-  window.addEventListener("scroll", function () {
-    if (pendienteFlecha) return;
-    pendienteFlecha = true;
-    requestAnimationFrame(function () { pendienteFlecha = false; actualizarFlecha(); });
-  }, { passive: true });
-  window.addEventListener("resize", actualizarFlecha);
-  flecha.addEventListener("click", function () {
-    var suave = !matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var arriba = haciaArriba;
-    window.scrollTo({ top: arriba ? 0 : document.documentElement.scrollHeight, behavior: suave ? "smooth" : "auto" });
-  });
-
   var temporizador;
   function avisar(texto) {
     var t = $("#tostada");
-    // Una ventana abierta tapa todo lo que está fuera de ella, así que el aviso se mete dentro.
-    var casa = document.querySelector("dialog[open]") || document.body;
-    if (t.parentNode !== casa) casa.appendChild(t);
     t.textContent = texto;
     t.classList.add("visible");
     clearTimeout(temporizador);
@@ -513,23 +448,18 @@
 
   // ───────── Eventos ─────────
   document.addEventListener("click", function (ev) {
-    var t = ev.target.closest("[data-alternar],[data-ver],[data-cat],[data-subcat],[data-sugerencia],[data-cerrar],#abrirLista,#barraLista,#copiarLista,#vaciarLista,#alternarQR,#limpiar,#verMas");
-    if (!t) {
-      // Clic en el fondo oscuro cierra el diálogo.
-      if (ev.target.tagName === "DIALOG") ev.target.close();
-      return;
-    }
+    var t = ev.target.closest("[data-alternar],[data-cat],[data-subcat],[data-sugerencia],#copiarLista,#vaciarLista,#alternarQR,#limpiar,#verMas");
+    if (!t) return;
     if (t.hasAttribute("data-alternar")) alternar(t.getAttribute("data-alternar"));
-    else if (t.hasAttribute("data-ver")) abrirDetalle(t.getAttribute("data-ver"));
-    else if (t.hasAttribute("data-cat")) { estado.categoria = t.getAttribute("data-cat"); estado.subcategoria = ""; estado.limite = POR_PAGINA; pintarFiltros(); pintarCatalogo(); }
-    else if (t.hasAttribute("data-subcat")) { estado.subcategoria = t.getAttribute("data-subcat"); estado.limite = POR_PAGINA; pintarFiltros(); pintarCatalogo(); }
+    else if (t.hasAttribute("data-cat")) { estado.categoria = t.getAttribute("data-cat"); estado.subcategoria = ""; estado.limite = AL_ABRIR; pintarFiltros(); pintarCatalogo(); }
+    else if (t.hasAttribute("data-subcat")) { estado.subcategoria = t.getAttribute("data-subcat"); estado.limite = AL_ABRIR; pintarFiltros(); pintarCatalogo(); }
     else if (t.id === "verMas") {
       var antes = estado.limite;
       estado.limite += POR_PAGINA;
       pintarCatalogo();
       // El foco pasa al primer estudio nuevo para seguir navegando con teclado.
       var nuevo = $("#rejilla").children[antes];
-      if (nuevo) nuevo.querySelector("[data-ver]").focus({ preventScroll: true });
+      if (nuevo) nuevo.querySelector("[data-alternar]").focus({ preventScroll: true });
     }
     else if (t.hasAttribute("data-sugerencia")) {
       estado.categoria = "";
@@ -542,11 +472,9 @@
       pintarFiltros();
       buscar("", false);
     }
-    else if (t.hasAttribute("data-cerrar")) t.closest("dialog").close();
-    else if (t.id === "abrirLista" || t.id === "barraLista") { pintarLista(); abrirDialogo($("#lista")); }
     else if (t.id === "copiarLista") copiar(textoLista());
-    else if (t.id === "alternarQR") { estado.qrVisible = !estado.qrVisible; pintarLista(); }
-    else if (t.id === "vaciarLista") { estado.lista = []; guardarLista(); pintarCatalogo(); pintarLista(); }
+    else if (t.id === "alternarQR") { estado.qrVisible = !estado.qrVisible; pintarLista(); $("#alternarQR").focus({ preventScroll: true }); }
+    else if (t.id === "vaciarLista") { estado.lista = []; guardarLista(); pintarCatalogo(); pintarLista(); $("#listaTitulo").focus({ preventScroll: true }); }
   });
 
   $("#buscar").addEventListener("input", function (ev) { buscar(ev.target.value, false); });
@@ -586,14 +514,14 @@
 
   document.addEventListener("change", function (ev) {
     var t = ev.target;
-    if (t.id === "categoriaSelect") { estado.categoria = t.value; estado.subcategoria = ""; estado.limite = POR_PAGINA; pintarFiltros(); pintarCatalogo(); }
-    else if (t.id === "orden") { estado.orden = t.value; estado.limite = POR_PAGINA; pintarCatalogo(); }
+    if (t.id === "categoriaSelect") { estado.categoria = t.value; estado.subcategoria = ""; estado.limite = AL_ABRIR; pintarFiltros(); pintarCatalogo(); }
+    else if (t.id === "orden") { estado.orden = t.value; estado.limite = AL_ABRIR; pintarCatalogo(); }
     else if (t.hasAttribute("data-variante")) {
-      // Cambia la variante de una tarjeta y la repinta sin perder el foco del selector.
+      // Cambia la variante de un renglón y lo repinta sin perder el foco del selector.
       var clave = t.getAttribute("data-variante");
       estado.variante[clave] = t.value;
       var item = ultimaLista.filter(function (i) { return i.t.clave === clave; })[0];
-      var tarjeta = t.closest(".tarjeta");
+      var tarjeta = t.closest(".estudio");
       if (!item || !tarjeta) return;
       tarjeta.insertAdjacentHTML("afterend", htmlTarjeta(item));
       var nueva = tarjeta.nextElementSibling;
@@ -621,14 +549,10 @@
     try { history.replaceState(null, "", location.pathname); } catch (err) { /* sin historial */ }
   }
 
-  // Si la página se recargó con una ventana abierta, se limpia su marca del historial.
-  try { if (history.state && history.state.dialogo) history.replaceState(null, "", location.href); } catch (err) { /* sin historial */ }
-
   pintarNegocio();
   pintarSugerencias();
   pintarFiltros();
   pintarCatalogo();
   pintarLista();
-  if (estado.deQR) abrirDialogo($("#lista"));
-  actualizarFlecha();
+  if (estado.deQR) $("#lista").scrollIntoView({ behavior: "auto" });
 })();

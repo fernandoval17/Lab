@@ -14,11 +14,10 @@
  *   grupo        (Opcional) Une variantes del mismo estudio en una sola tarjeta con
  *                selector, por ejemplo las químicas sanguíneas. Use un id de GRUPOS_ESTUDIOS.
  *   variante     (Con grupo) Texto de la opción en el selector, por ejemplo "6 elementos".
- *   paquete      (Opcional) true si es un perfil o paquete de varias pruebas; la tarjeta
- *                muestra la etiqueta "Paquete".
+ *   paquete      (Opcional) true si es un perfil o paquete de varias pruebas; se indica
+ *                junto a la muestra.
  *   muestra      Tipo de muestra.
- *   preparacion  Indicaciones para el paciente. Si menciona ayuno, la tarjeta muestra
- *                "Requiere ayuno". Si está vacío, la página invita a
+ *   preparacion  Indicaciones para el paciente. Si está vacío, la página invita a
  *                preguntar por WhatsApp.
  *   sinonimos    Otras palabras con las que la gente lo busca (no se muestran).
  *   descripcion  (Opcional) Para qué sirve el estudio.
@@ -41,6 +40,19 @@ window.CATEGORIAS_ESTUDIOS = [
   "Defensas, alergias y reumatología",
   "Detección de cáncer",
   "Otros servicios",
+];
+
+// Estudios que se muestran primero al abrir la página, por su id y en este orden.
+// De un estudio con variantes basta el id de una.
+window.ESTUDIOS_FRECUENTES = [
+  "biometria-hematica",
+  "quimica-sanguinea-de-3-elementos",
+  "examen-general-de-orina-ego",
+  "perfil-de-lipidos",
+  "glucosa",
+  "hemoglobina-glicada-hba1c",
+  "perfil-tiroideo-4-elementos",
+  "prueba-inmunologica-de-embarazo",
 ];
 
 // Subgrupos de una categoría, en el orden en que se muestran.
