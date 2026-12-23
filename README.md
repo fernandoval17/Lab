@@ -22,7 +22,7 @@ gratuito hay que hacerlo público en **Settings → General → Change visibilit
 ## Para que los cambios se vean de inmediato
 
 Los navegadores guardan los archivos unos minutos. Al cambiar el diseño (`css/` o `js/`), suba
-el número de `?v=3` en `index.html` y `aviso-de-privacidad.html` (por ejemplo, a `?v=4`), para
+el número de `?v=4` en `index.html` y `aviso-de-privacidad.html` (por ejemplo, a `?v=5`), para
 que nadie vea la página nueva con estilos viejos.
 
 ## Cómo actualizar la información
