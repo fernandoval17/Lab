@@ -19,6 +19,12 @@ Abra `index.html` en el navegador.
 Si el repositorio es privado, GitHub Pages solo está disponible en planes de pago; en el plan
 gratuito hay que hacerlo público en **Settings → General → Change visibility**.
 
+## Para que los cambios se vean de inmediato
+
+Los navegadores guardan los archivos unos minutos. Al cambiar el diseño (`css/` o `js/`), suba
+el número de `?v=2` en `index.html` y `aviso-de-privacidad.html` (por ejemplo, a `?v=3`), para
+que nadie vea la página nueva con estilos viejos.
+
 ## Cómo actualizar la información
 
 | Qué quiere cambiar | Archivo |
