@@ -480,30 +480,22 @@
   $("#buscar").addEventListener("input", function (ev) { buscar(ev.target.value, false); });
 
   // ───────── Fotos de la fachada ─────────
-  // Cambian solas cada 10 segundos. Se detienen cuando la persona elige una foto o las
-  // desliza, y no se mueven solas si pidió menos movimiento en su dispositivo.
-  var pista = $("#galeriaPista"), botonesFoto = document.querySelectorAll("[data-foto]"), relojFotos = null;
+  // Cambian solas cada 10 segundos. Se detienen cuando la persona las desliza, y no se
+  // mueven solas si pidió menos movimiento en su dispositivo.
+  var pista = $("#galeriaPista"), relojFotos = null;
   function fotoActual() { return Math.round(pista.scrollLeft / (pista.clientWidth || 1)); }
   function irAFoto(i, suave) {
     pista.scrollTo({ left: i * pista.clientWidth, behavior: suave ? "smooth" : "auto" });
   }
-  function marcarFoto() {
-    var actual = fotoActual();
-    botonesFoto.forEach(function (b) { b.setAttribute("aria-pressed", String(Number(b.getAttribute("data-foto")) === actual)); });
-  }
   function detenerFotos() { clearInterval(relojFotos); relojFotos = null; }
-  if (pista && botonesFoto.length > 1) {
+  if (pista && pista.children.length > 1) {
     var sinMovimiento = matchMedia("(prefers-reduced-motion: reduce)");
-    pista.addEventListener("scroll", marcarFoto, { passive: true });
     window.addEventListener("resize", function () { irAFoto(fotoActual(), false); });
-    botonesFoto.forEach(function (b) {
-      b.addEventListener("click", function () { detenerFotos(); irAFoto(Number(b.getAttribute("data-foto")), !sinMovimiento.matches); });
-    });
     ["pointerdown", "wheel", "keydown"].forEach(function (tipo) { pista.addEventListener(tipo, detenerFotos, { passive: true }); });
     if (!sinMovimiento.matches) {
       relojFotos = setInterval(function () {
         // Con la pestaña oculta no avanza, para que al volver no haya saltado varias fotos.
-        if (!document.hidden) irAFoto((fotoActual() + 1) % botonesFoto.length, true);
+        if (!document.hidden) irAFoto((fotoActual() + 1) % pista.children.length, true);
       }, 10000);
       sinMovimiento.addEventListener("change", function () { if (sinMovimiento.matches) detenerFotos(); });
     }
