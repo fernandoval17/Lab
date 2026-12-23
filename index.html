@@ -18,6 +18,8 @@
   <link rel="canonical" href="https://www.laboratoriostamargarita.com/">
   <link rel="icon" href="img/icono.png" type="image/png">
   <link rel="apple-touch-icon" href="img/icono.png">
+  <link rel="preload" href="fuentes/league-spartan-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fuentes/source-sans-3-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/estilos.css">
 </head>
 <body>
@@ -31,74 +33,52 @@
   <header class="cabecera">
     <div class="contenedor cabecera-fila">
       <a class="marca" href="#inicio" aria-label="Laboratorio Sta. Margarita, inicio">
-        <img src="img/logo.png" alt="Laboratorio Sta. Margarita" width="140" height="54">
+        <img src="img/logo.png" alt="Laboratorio Sta. Margarita" width="480" height="184">
       </a>
       <nav class="menu" id="menu" aria-label="Principal">
         <a href="#estudios">Estudios</a>
-        <a href="#indicaciones">Preparación</a>
-        <a href="#sucursal">Sucursal</a>
+        <a href="#indicaciones">Cómo prepararte</a>
+        <a href="#sucursal">Dónde estamos</a>
       </nav>
-      <button class="boton boton-lista" id="abrirLista" type="button" aria-haspopup="dialog">
-        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 3h6a1 1 0 0 1 1 1v1h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2V4a1 1 0 0 1 1-1Zm1 2v2h4V5h-4Zm-2 6v2h8v-2H8Zm0 4v2h5v-2H8Z" fill="currentColor"/></svg>
-        Mi lista <span class="contador" id="contador">0</span>
-      </button>
+      <a class="boton boton-lista" href="#lista">Mi lista (<span id="contador">0</span>)</a>
       <button class="boton-menu" id="botonMenu" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir menú">
-        <svg class="icono-abrir" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-        <svg class="icono-cerrar" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <svg class="icono-abrir" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        <svg class="icono-cerrar" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" fill="none" stroke="currentColor" stroke-width="2"/></svg>
       </button>
     </div>
   </header>
 
   <main id="inicio">
     <section class="portada">
-      <div class="contenedor portada-fila">
-        <div>
-          <p class="sobretitulo">Análisis clínicos y especializados<span class="sobretitulo-lugar"> · Etzatlán, Jalisco</span></p>
-          <h1>Estudios de laboratorio para <em>cuidar tu salud</em></h1>
-          <p class="portada-texto">Somos tu laboratorio en Etzatlán.</p>
-          <ul class="ventajas">
-            <li>Busca tu estudio y revisa cómo prepararte</li>
-            <li>Cotiza por WhatsApp</li>
-            <li>Prepárate y acude al laboratorio a tomar tu muestra</li>
-          </ul>
-          <form class="buscador buscador-portada" id="buscarPortadaForm" role="search" aria-label="Buscar estudio">
-            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 0 1 5.9 12.1l4.3 4.2-1.4 1.4-4.3-4.2A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z" fill="currentColor"/></svg>
-            <input id="buscarPortada" type="search" placeholder="Busca un estudio" aria-label="Buscar estudio" autocomplete="off" enterkeyhint="search">
-            <button class="boton boton-primario boton-chico" type="submit">Buscar</button>
-          </form>
-          <div class="sugerencias" id="sugerencias" aria-label="Estudios frecuentes"></div>
-        </div>
-        <aside class="cartel" aria-label="Horario, urgencias y contacto">
-          <p class="estado-horario" data-estado-horario hidden></p>
-          <p class="cartel-titulo">Horario</p>
-          <p class="cartel-dato" id="cartelHorario"></p>
-          <p class="cartel-titulo">Urgencias</p>
-          <p class="cartel-dato" id="cartelUrgencias"></p>
-          <div class="cartel-ayuda" id="ayuda" hidden>
-            <p>¿Tienes dudas sobre un estudio o su preparación? Con gusto te orientamos.</p>
-            <div class="cartel-acciones" id="ayudaAcciones"></div>
-          </div>
-        </aside>
+      <div class="portada-texto">
+        <h1>Tus análisis clínicos, aquí en Etzatlán</h1>
+        <p class="portada-entrada">Busca tu estudio, revisa cómo prepararte y pide el precio por WhatsApp. <span id="domicilio" hidden></span></p>
+        <form class="buscador" id="buscarPortadaForm" role="search" aria-label="Buscar estudio">
+          <input id="buscarPortada" type="search" placeholder="¿Qué estudio te pidieron?" aria-label="Buscar estudio" autocomplete="off" enterkeyhint="search">
+          <button type="submit">Buscar</button>
+        </form>
+        <div class="sugerencias" id="sugerencias" role="group" aria-label="Búsquedas frecuentes"></div>
       </div>
+      <img class="portada-foto" src="img/fotos/portada-1700.webp" srcset="img/fotos/portada-900.webp 900w, img/fotos/portada-1700.webp 1700w" sizes="(max-width: 820px) 100vw, 55vw" width="1700" height="1134" alt="Personal de laboratorio tomando tubos para muestras de sangre" fetchpriority="high">
     </section>
 
-    <section class="seccion" id="estudios">
-      <div class="contenedor">
-        <div class="seccion-cabeza">
-          <h2>Catálogo de estudios</h2>
-          <p id="resumen" aria-live="polite"></p>
-        </div>
-        <div class="buscador buscador-catalogo" role="search">
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 0 1 5.9 12.1l4.3 4.2-1.4 1.4-4.3-4.2A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z" fill="currentColor"/></svg>
-          <input id="buscar" type="search" placeholder="¿Qué estudio buscas?" aria-label="Buscar estudio" autocomplete="off">
-        </div>
-        <label class="opcion-select categoria-select"><span>Categoría</span>
+    <section class="franja" aria-label="Horario y contacto">
+      <div class="contenedor franja-fila" id="franja"></div>
+    </section>
+
+    <section class="contenedor catalogo" id="estudios">
+      <div class="catalogo-lado">
+        <h2 id="totalEstudios">Estudios</h2>
+        <label class="campo categoria-select"><span>Tipo de estudio</span>
           <select id="categoriaSelect"></select>
         </label>
-        <div class="filtros" id="filtros" role="group" aria-label="Filtrar por categoría"></div>
-        <div class="filtros subfiltros" id="subfiltros" role="group" aria-label="Filtrar por subgrupo" hidden></div>
-        <div class="opciones">
-          <label class="opcion-select opcion-orden"><span>Ordenar</span>
+        <div class="categorias" id="filtros" role="group" aria-label="Tipo de estudio"></div>
+      </div>
+      <div class="catalogo-lista">
+        <input class="buscar-catalogo" id="buscar" type="search" placeholder="Buscar en la lista de estudios" aria-label="Buscar en la lista de estudios" autocomplete="off">
+        <div class="catalogo-cabeza">
+          <h3 id="resumen" aria-live="polite"></h3>
+          <label class="orden"><span>Ordenar</span>
             <select id="orden">
               <option value="recomendado">Recomendado</option>
               <option value="az">Nombre (A–Z)</option>
@@ -106,83 +86,71 @@
             </select>
           </label>
         </div>
-        <div class="rejilla" id="rejilla"></div>
-        <div class="mas" id="mas" hidden><button class="boton" type="button" id="verMas">Ver más estudios</button></div>
+        <div class="subgrupos" id="subfiltros" role="group" aria-label="Filtrar por subgrupo" hidden></div>
+        <div id="rejilla"></div>
+        <button class="boton boton-ancho" type="button" id="verMas" hidden>Ver más estudios</button>
         <div class="vacio" id="vacio" hidden>
-          <p id="vacioTexto">No encontramos estudios con esa búsqueda. Prueba con otro nombre o pregúntanos: es posible que sí lo realicemos.</p>
-          <div class="vacio-acciones">
-            <button class="boton" type="button" id="limpiar">Ver todos los estudios</button>
+          <p id="vacioTexto"></p>
+          <div class="acciones">
             <a class="boton boton-primario" id="preguntar" target="_blank" rel="noopener" hidden>Preguntar por WhatsApp</a>
+            <button class="boton" type="button" id="limpiar">Ver todos los estudios</button>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="seccion seccion-suave" id="serviciosSeccion" hidden>
-      <div class="contenedor">
-        <h2>Servicios</h2>
-        <div class="servicios" id="servicios"></div>
+    <section class="lista" id="lista">
+      <div class="contenedor lista-fila">
+        <div class="lista-texto">
+          <h2 id="listaTitulo" tabindex="-1">Pide el precio de todo junto</h2>
+          <p>Agrega los estudios que te pidió tu médico y mándanos la lista en un solo mensaje. Te respondemos con el precio.</p>
+          <div class="acciones" id="listaAcciones"></div>
+        </div>
+        <div class="lista-cuerpo">
+          <p class="lista-aviso" id="listaDeQR" hidden>Lista abierta desde un código QR.</p>
+          <ul id="listaCuerpo"></ul>
+          <div class="lista-pie" id="listaPie"></div>
+        </div>
       </div>
     </section>
 
-    <section class="seccion" id="indicaciones">
-      <div class="contenedor dos-columnas">
-        <div>
-          <h2>Antes de tu visita</h2>
-          <p class="texto-suave">Una buena preparación ayuda a que tus resultados sean confiables. Cada estudio muestra sus indicaciones específicas; estas son las generales.</p>
-        </div>
-        <ul class="lista-palomas" id="listaIndicaciones"></ul>
+    <section class="seccion contenedor" id="serviciosSeccion" hidden>
+      <h2>Servicios</h2>
+      <div class="columnas" id="servicios"></div>
+    </section>
+
+    <section id="indicaciones">
+      <img class="foto-ancha" src="img/fotos/muestras-1900.webp" srcset="img/fotos/muestras-900.webp 900w, img/fotos/muestras-1900.webp 1900w" sizes="100vw" width="1900" height="1266" alt="Tubos con muestras de sangre etiquetadas en una gradilla" loading="lazy">
+      <div class="contenedor seccion">
+        <h2>Antes de venir</h2>
+        <div class="columnas" id="listaIndicaciones"></div>
       </div>
     </section>
 
-    <section class="seccion seccion-oscura" id="sucursal">
-      <div class="contenedor dos-columnas">
-        <div>
-          <h2>Visítanos</h2>
-          <dl class="datos">
-            <div><dt>Dirección</dt><dd id="datoDireccion"></dd></div>
-            <div><dt>Horario</dt><dd><span id="datoHorario"></span> <span class="estado-horario" data-estado-horario hidden></span></dd></div>
-            <div><dt>Teléfono y urgencias</dt><dd id="datoTelefono"></dd></div>
-            <div><dt>Correo</dt><dd id="datoCorreo"></dd></div>
-            <div id="filaPagos" hidden><dt>Formas de pago</dt><dd id="datoPagos"></dd></div>
-          </dl>
-        </div>
-        <div class="acciones-contacto" id="accionesContacto"></div>
+    <section class="sucursal" id="sucursal">
+      <div class="sucursal-texto">
+        <h2>Dónde estamos</h2>
+        <dl>
+          <div><dt>Dirección</dt><dd id="datoDireccion"></dd></div>
+          <div><dt>Horario</dt><dd id="datoHorario"></dd></div>
+          <div><dt>Teléfono y urgencias</dt><dd id="datoTelefono"></dd></div>
+          <div><dt>Correo</dt><dd id="datoCorreo"></dd></div>
+          <div id="filaPagos" hidden><dt>Formas de pago</dt><dd id="datoPagos"></dd></div>
+        </dl>
+        <a class="boton boton-claro" id="mapa" target="_blank" rel="noopener" hidden>Abrir en Google Maps</a>
       </div>
+      <img class="sucursal-foto" src="img/fotos/microscopio-1500.webp" srcset="img/fotos/microscopio-900.webp 900w, img/fotos/microscopio-1500.webp 1500w" sizes="(max-width: 820px) 100vw, 55vw" width="1500" height="1000" alt="Microscopios sobre una mesa de laboratorio" loading="lazy">
     </section>
   </main>
 
   <footer class="pie">
-    <div class="contenedor">
-      <p><b data-negocio="nombre">Laboratorio Sta. Margarita</b> · <span data-negocio="ubicacionCorta">Etzatlán, Jalisco</span></p>
-      <p class="pie-nota">La información de esta página es orientativa y no sustituye la indicación de tu médico. Los precios se informan por WhatsApp, teléfono o en sucursal.</p>
-      <p class="pie-nota"><a href="aviso-de-privacidad.html">Aviso de privacidad</a></p>
+    <div class="contenedor pie-fila">
+      <p>La información de esta página es orientativa y no sustituye la indicación de tu médico. Los precios se informan por WhatsApp, teléfono o en sucursal.</p>
+      <p class="pie-enlaces"><span id="redes"></span><a href="aviso-de-privacidad.html">Aviso de privacidad</a></p>
     </div>
   </footer>
 
-  <dialog class="dialogo" id="detalle" aria-labelledby="detalleTitulo">
-    <div id="detalleCuerpo"></div>
-  </dialog>
-
-  <dialog class="dialogo cajon" id="lista" aria-labelledby="listaTitulo">
-    <div class="cajon-cabeza">
-      <h2 id="listaTitulo">Mi lista de estudios</h2>
-      <button class="cerrar" type="button" data-cerrar aria-label="Cerrar">×</button>
-    </div>
-    <div class="cajon-cuerpo" id="listaCuerpo"></div>
-    <div class="cajon-pie" id="listaPie"></div>
-  </dialog>
-
-  <button class="barra-lista" id="barraLista" type="button" hidden>
-    <span id="barraTexto"></span><b>Ver mi lista</b>
-  </button>
-  <button class="flecha" id="flecha" type="button" aria-label="Ir al final de la página" hidden>
-    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 4v14m0 0-6-6m6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  </button>
-  <a class="flotante" id="flotante" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp" hidden>
-    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 8.2c-.5 0-1 .6-1 1.4 0 2.800 3.600 6.400 6.400 6.400.800 0 1.400-.5 1.400-1l-2-1-.9.9c-1.200-.5-2.300-1.600-2.800-2.800l.9-.9-1-2Z" fill="currentColor"/></svg>
-    <span>WhatsApp</span>
-  </a>
+  <div class="barra" id="barra" hidden></div>
   <div class="tostada" id="tostada" role="status" aria-live="polite"></div>
 
   <script src="js/vendor/qrcode.js"></script>
