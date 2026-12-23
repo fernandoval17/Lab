@@ -91,7 +91,7 @@ button { cursor: pointer; }
 .portada-texto { display: flex; flex-direction: column; justify-content: center; gap: 24px; padding: 72px var(--margen) 64px var(--margen-partido); }
 .portada h1 { font-size: clamp(44px, 5.4vw, 80px); line-height: .95; color: var(--azul); }
 .portada-entrada { max-width: 520px; font-size: 21px; }
-.portada-foto { width: 100%; height: 100%; min-height: 480px; max-height: 680px; object-fit: cover; object-position: 50% 14%; }
+.portada-foto { width: 100%; height: 100%; min-height: 480px; max-height: 680px; object-fit: cover; object-position: 30% 50%; }
 .buscador { display: flex; max-width: 560px; }
 .buscador input { flex: 1; min-width: 0; height: 60px; padding: 0 18px; border: 2px solid var(--azul); border-right: 0; border-radius: var(--radio) 0 0 var(--radio); background: #fff; }
 .buscador button { padding: 0 24px; border: 0; border-radius: 0 var(--radio) var(--radio) 0; background: var(--azul); color: #fff; font-weight: 600; }
@@ -223,7 +223,7 @@ input[type="search"] { appearance: none; }
 
   .portada, .sucursal { grid-template-columns: minmax(0, 1fr); }
   .portada-foto, .sucursal-foto { order: -1; }
-  .portada-foto { height: 300px; min-height: 0; object-position: 50% 9%; }
+  .portada-foto { height: 236px; min-height: 0; object-position: 18% 60%; }
   .portada-texto { gap: 16px; padding: 28px var(--margen); }
   .portada h1 { font-size: clamp(40px, 11.6vw, 60px); }
   .portada-entrada { font-size: 19px; }

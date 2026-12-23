@@ -42,9 +42,9 @@ Cada archivo trae instrucciones al inicio. Puntos importantes:
   por nombre.
 - **Preparación:** se muestra completa en cada estudio. Si está vacía, la página invita a
   preguntarla por WhatsApp.
-- **Fotos:** están en `img/fotos/`, cada una en dos tamaños (el chico es para celular). Las de
-  la fachada son las del perfil del laboratorio en Google Maps; la de las muestras es de un
-  banco gratuito. Su origen está en `img/fotos/ORIGEN.md`. Para cambiar una, reemplace los
+- **Fotos:** están en `img/fotos/`, cada una en dos tamaños (el chico es para celular). La de
+  la fachada es del perfil del laboratorio en Google Maps; las otras dos son de un banco
+  gratuito. Su origen está en `img/fotos/ORIGEN.md`. Para cambiar una, reemplace los
   archivos con el mismo nombre y, si hace falta, el texto `alt` en `index.html`.
 - **Precios:** la página no muestra precios. El paciente arma su lista y la envía por
   WhatsApp para pedirlos, o muestra el código QR de su lista en el laboratorio.
