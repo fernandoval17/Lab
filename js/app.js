@@ -107,9 +107,6 @@
     var telefonos = [N.telefono, N.telefono2].filter(Boolean);
     var mapa = urlSegura(N.mapaUrl);
 
-    $("#domicilio").textContent = N.domicilio || "";
-    $("#domicilio").hidden = !N.domicilio;
-
     // Franja bajo la portada: horario, teléfono y cómo llegar.
     var dato = function (titulo, valor) { return "<div><span>" + titulo + "</span><strong>" + valor + "</strong></div>"; };
     var calle = String(N.direccion || N.ubicacionCorta || "").split(",").slice(0, 2).join(",");

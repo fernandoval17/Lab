@@ -37,10 +37,6 @@ window.NEGOCIO = {
   // Ej. { titulo: "Toma de muestras a domicilio", texto: "Agenda tu cita por WhatsApp." },
   servicios: [],
 
-  // Frase sobre la toma de muestras a domicilio, junto al texto de la portada.
-  // Ej. "También tomamos muestras a domicilio." Vacío = no se muestra.
-  domicilio: "",
-
   // Sección "Antes de venir": un título corto y su explicación.
   indicaciones: [
     { titulo: "Trae tu orden", texto: "Presenta la orden de tu médico si cuentas con ella." },
