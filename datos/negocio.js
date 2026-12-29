@@ -24,6 +24,11 @@ window.NEGOCIO = {
   instagram: "https://www.instagram.com/laboratoriostamargarita",
   mapaUrl: "https://maps.app.goo.gl/ro9jUFCHSbpLfC7u8",
 
+  // Contador de visitas: el nombre de la cuenta en GoatCounter. Vacío = no se cuentan visitas.
+  // Si lo cambia, cambie también la dirección de goatcounter.com que está al inicio de
+  // index.html y de aviso-de-privacidad.html.
+  contadorVisitas: "labsantamargarita",
+
   horarios: [
     // diasSemana, abre y cierra sirven para mostrar "Abierto ahora" / "Cerrado ahora".
     // Días: 0 = domingo, 1 = lunes … 6 = sábado. Horas en formato de 24 horas.

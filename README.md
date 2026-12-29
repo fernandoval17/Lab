@@ -22,7 +22,7 @@ gratuito hay que hacerlo público en **Settings → General → Change visibilit
 ## Para que los cambios se vean de inmediato
 
 Los navegadores guardan los archivos unos minutos. Al cambiar el diseño (`css/` o `js/`), suba
-el número de `?v=4` en `index.html` y `aviso-de-privacidad.html` (por ejemplo, a `?v=5`), para
+el número de `?v=5` en `index.html` y `aviso-de-privacidad.html` (por ejemplo, a `?v=6`), para
 que nadie vea la página nueva con estilos viejos.
 
 ## Cómo actualizar la información
@@ -64,5 +64,10 @@ Cada archivo trae instrucciones al inicio. Puntos importantes:
   página. Toma el domicilio, el correo y el teléfono de `datos/negocio.js`. El nombre legal del responsable
   está en `responsable`. Si cambia el texto, actualice
   la fecha de "Última actualización".
+- **Contador de visitas:** `js/visitas.js` cuenta visitas y toques a los botones de WhatsApp con
+  GoatCounter, sin cookies y sin enviar qué estudios busca o elige el paciente. Los números se ven
+  en `https://labsantamargarita.goatcounter.com`, con la cuenta del laboratorio. Las listas abiertas
+  desde un código QR no cuentan como visita. El nombre de la cuenta está en `contadorVisitas`,
+  dentro de `datos/negocio.js`.
 - **Aviso amarillo:** cuando la información ya esté revisada, cambie
   `catalogoPreliminar` a `false` en `datos/negocio.js` para ocultarlo.
